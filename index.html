@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Учёт ножей — отправки и остатки</title>
+  <link rel="stylesheet" href="css/theme.css?v=7">
+  <link rel="stylesheet" href="css/layout.css?v=7">
+  <link rel="stylesheet" href="css/components.css?v=7">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-brand">
+      <h1>Учёт ножей</h1>
+      <span class="header-date" id="header-date"></span>
+    </div>
+    <div class="header-controls">
+      <button type="button" class="sync-pill status-local" id="header-sync-pill" title="Статус синхронизации">
+        <span class="sync-dot"></span>
+        <span id="header-sync-text">Локально</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="theme-toggle-btn">Светлая тема</button>
+    </div>
+  </header>
+
+  <nav class="app-nav" aria-label="Разделы">
+    <button type="button" class="nav-btn active" data-tab="today">
+      Сегодня и доставки
+      <span class="nav-badge" id="nav-today-badge" hidden>0</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="stock">Остатки</button>
+    <button type="button" class="nav-btn" data-tab="journal">Журнал отправок</button>
+    <button type="button" class="nav-btn" data-tab="stats">Статистика</button>
+    <button type="button" class="nav-btn" data-tab="settings">Настройки</button>
+  </nav>
+
+  <main class="app-main">
+    <!-- ЭКРАН 1: СЕГОДНЯ И ДОСТАВКИ -->
+    <section class="tab-section" data-tab="today">
+      <div class="kpi-grid">
+        <div class="kpi-card accent">
+          <div class="lbl">Отправки сегодня</div>
+          <div class="num" id="kpi-today">0</div>
+          <div class="sub" id="kpi-today-sub">В очереди: 0 · Проведено: 0</div>
+        </div>
+        <div class="kpi-card ok">
+          <div class="lbl">Всего на складе (шт.)</div>
+          <div class="num" id="kpi-stock">0</div>
+          <div class="sub">Суммарный остаток</div>
+        </div>
+        <div class="kpi-card warn">
+          <div class="lbl">Мало или нет в наличии</div>
+          <div class="num" id="kpi-low">0</div>
+          <div class="sub">Моделей ниже порога</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">Компании отправки</div>
+          <div class="num" id="kpi-channels">6</div>
+          <div class="sub">Активные каналы</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Новая отправка</h2>
+            <span class="panel-meta">Выберите компанию и укажите количество по нужным ножам</span>
+          </div>
+          <div id="today-channel-sum"></div>
+        </div>
+
+        <div class="entry-controls">
+          <div class="company-date-row">
+            <div class="field">
+              <label for="today-channel">Компания отправки</label>
+              <select id="today-channel"></select>
+            </div>
+            <div class="field">
+              <label for="today-date">Дата</label>
+              <input type="date" id="today-date">
+            </div>
+          </div>
+          <div class="field grow">
+            <label for="today-entry-search">Поиск ножа</label>
+            <input type="text" id="today-entry-search" placeholder="Например, Карелка или Дуб…">
+          </div>
+        </div>
+
+        <div class="table-wrap table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Модель</th>
+                <th>К отправке</th>
+                <th>Остаток</th>
+              </tr>
+            </thead>
+            <tbody id="today-entry-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Список доставок к проведению</h2>
+        </div>
+
+        <div class="filter-bar">
+          <div class="field grow">
+            <label for="today-filter-search">Фильтр по названию ножа</label>
+            <input type="text" id="today-filter-search" placeholder="Введите название ножа…">
+          </div>
+          <div class="field">
+            <label for="today-filter-channel">Фильтр по компании</label>
+            <select id="today-filter-channel"></select>
+          </div>
+          <button type="button" class="btn" id="today-filter-reset">Сбросить</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Компания</th>
+                <th class="left">Модель ножа</th>
+                <th>Кол-во</th>
+                <th>На складе</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody id="today-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <div class="summary-chip" id="today-summary"></div>
+          <button type="button" class="btn btn-ok" id="today-commit-btn">Провести день (списать со склада)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: ОСТАТКИ -->
+    <section class="tab-section" data-tab="stock" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Остатки на складе</h2>
+            <span class="panel-meta" id="stock-updated-at"></span>
+          </div>
+          <button type="button" class="btn btn-primary" id="stock-add-btn">Добавить нож</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="field grow">
+            <label for="stock-filter-search">Поиск по названию ножа</label>
+            <input type="text" id="stock-filter-search" placeholder="Например, Дуб Х12МФ…">
+          </div>
+          <div class="field">
+            <label for="stock-filter-category">Категория</label>
+            <select id="stock-filter-category"></select>
+          </div>
+          <div class="field">
+            <label for="stock-filter-status">Статус</label>
+            <select id="stock-filter-status">
+              <option value="">Все статусы</option>
+              <option value="ok">В наличии</option>
+              <option value="low">Мало</option>
+              <option value="zero">Нет</option>
+            </select>
+          </div>
+          <button type="button" class="btn" id="stock-filter-reset">Сбросить</button>
+        </div>
+
+        <div class="table-wrap table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Модель</th>
+                <th>Остаток</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="stock-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <div class="summary-chip" id="stock-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: ЖУРНАЛ ОТПРАВОК -->
+    <section class="tab-section" data-tab="journal" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Журнал отправок</h2>
+          <button type="button" class="btn btn-primary" id="journal-add-btn">Добавить запись</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="field">
+            <label for="journal-date-from">Дата с</label>
+            <input type="date" id="journal-date-from">
+          </div>
+          <div class="field">
+            <label for="journal-date-to">Дата по</label>
+            <input type="date" id="journal-date-to">
+          </div>
+          <div class="field">
+            <label for="journal-filter-channel">Компания отправки</label>
+            <select id="journal-filter-channel"></select>
+          </div>
+          <div class="field grow">
+            <label for="journal-filter-model">Название ножа</label>
+            <input type="text" id="journal-filter-model" placeholder="Поиск по модели…">
+          </div>
+          <button type="button" class="btn" id="journal-filter-reset">Сбросить</button>
+        </div>
+
+        <div class="quick-presets" id="journal-presets" style="margin-bottom:14px">
+          <button type="button" class="btn btn-sm" data-preset="today">Сегодня</button>
+          <button type="button" class="btn btn-sm" data-preset="7d">7 дней</button>
+          <button type="button" class="btn btn-sm" data-preset="30d">30 дней</button>
+          <button type="button" class="btn btn-sm" data-preset="all">Всё время</button>
+        </div>
+
+        <div class="table-wrap table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Компания</th>
+                <th class="left">Модель</th>
+                <th>Кол-во</th>
+                <th>Остаток после</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="journal-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <div class="summary-chip" id="journal-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 4: СТАТИСТИКА -->
+    <section class="tab-section" data-tab="stats" hidden>
+      <div class="panel-head" style="margin-bottom:14px">
+        <h2>Аналитика отправок</h2>
+        <div class="field">
+          <select id="stats-period" aria-label="Период статистики">
+            <option value="7d">За 7 дней</option>
+            <option value="30d" selected>За 30 дней</option>
+            <option value="month">За текущий месяц</option>
+            <option value="all">За всё время</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card accent">
+          <div class="lbl">Отправлено за период</div>
+          <div class="num" id="st-kpi-units">0</div>
+          <div class="sub">Единиц продукции</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">Проведено записей</div>
+          <div class="num" id="st-kpi-orders">0</div>
+          <div class="sub">По журналу отправок</div>
+        </div>
+        <div class="kpi-card ok">
+          <div class="lbl">Активных каналов</div>
+          <div class="num" id="st-kpi-channels">0 из 6</div>
+          <div class="sub">С отправками за период</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">Лидер по моделям</div>
+          <div class="num" id="st-kpi-leader" style="font-size:18px;line-height:1.35">—</div>
+          <div class="sub" id="st-kpi-leader-sub">Нет отправок</div>
+        </div>
+      </div>
+
+      <div class="stats-charts-grid">
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <h2>Доли по компаниям</h2>
+          </div>
+          <div class="donut-layout">
+            <div class="donut-wrap">
+              <div id="stats-donut"></div>
+              <div class="donut-center">
+                <div class="donut-center-num" id="stats-donut-total">0</div>
+                <div class="donut-center-lbl">всего шт.</div>
+              </div>
+            </div>
+            <div class="channel-legend" id="stats-channel-legend"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <h2>Динамика по дням</h2>
+            <span class="panel-meta">Последние активные даты периода</span>
+          </div>
+          <div class="daily-chart-wrap" id="stats-daily-chart"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Рейтинг моделей</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px">#</th>
+                <th class="left">Модель</th>
+                <th style="width:240px">Доля</th>
+                <th>Отправлено</th>
+                <th>Остаток</th>
+              </tr>
+            </thead>
+            <tbody id="stats-top-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 5: НАСТРОЙКИ -->
+    <section class="tab-section" data-tab="settings" hidden>
+      <div class="settings-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Подключение базы данных</h2>
+          </div>
+          <p class="panel-meta" id="settings-sync-status" style="margin-top:0;margin-bottom:14px"></p>
+
+          <form id="db-config-form" class="modal-body" novalidate>
+            <div class="field">
+              <label for="db-provider">Режим хранения</label>
+              <select id="db-provider">
+                <option value="jsonbin" selected>JSONBin.io — облачная база данных</option>
+                <option value="local">Локально в браузере</option>
+              </select>
+            </div>
+
+            <div data-provider-group="jsonbin" class="modal-body">
+              <div class="form-row">
+                <div class="field grow">
+                  <label for="jb-id">Bin ID</label>
+                  <input type="text" id="jb-id" placeholder="Вставьте Bin ID или нажмите «Создать Bin»">
+                </div>
+                <button type="button" class="btn" id="jb-create-btn">Создать Bin</button>
+              </div>
+              <div class="field">
+                <label for="jb-key">X-Master-Key</label>
+                <input type="password" id="jb-key" placeholder="$2a$10$...">
+              </div>
+              <details class="hint-box">
+                <summary>Как подключить синхронизацию между устройствами</summary>
+                <ol style="padding-left:18px;margin:8px 0">
+                  <li>Ключ <em>X-Master-Key</em> уже подставлен по умолчанию.</li>
+                  <li>Нажмите <strong>Создать Bin</strong> (или вставьте готовый <em>Bin ID</em> из раздела Bins на <strong>jsonbin.io</strong>) и нажмите <strong>Сохранить и синхронизировать</strong>.</li>
+                  <li>Чтобы синхронизировать второй телефон или ПК, введите тот же <em>Bin ID</em> в настройках.</li>
+                </ol>
+              </details>
+            </div>
+
+            <div class="form-row" style="margin-top:4px">
+              <label class="checkbox-row">
+                <input type="checkbox" id="db-auto-sync" checked>
+                <span>Автоматическая синхронизация (загрузка и отправка)</span>
+              </label>
+              <div class="field">
+                <label for="db-poll-sec">Интервал проверки (сек.)</label>
+                <input type="number" id="db-poll-sec" class="qty-input" min="10" max="600" value="30">
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-top:6px">
+              <button type="submit" class="btn btn-primary">Сохранить и синхронизировать</button>
+              <button type="button" class="btn" id="db-test-btn">Проверить связь</button>
+              <button type="button" class="btn" id="db-pull-btn">Загрузить из БД</button>
+              <button type="button" class="btn" id="db-push-btn">Отправить в БД</button>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Интерфейс и склад</h2>
+            </div>
+            <form id="general-settings-form" class="modal-body" novalidate>
+              <div class="field">
+                <label for="set-low-threshold">Порог статуса «мало» (шт. и меньше)</label>
+                <input type="number" id="set-low-threshold" class="qty-input" min="1" max="500" value="5">
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="set-allow-negative" checked>
+                <span>Разрешать отрицательные остатки при списании</span>
+              </label>
+              <div class="form-row">
+                <button type="submit" class="btn btn-primary">Сохранить параметры</button>
+                <button type="button" class="btn" id="settings-theme-btn">Переключить тему</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Экспорт и импорт данных</h2>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <button type="button" class="btn btn-primary" id="btn-export-json">Экспорт JSON</button>
+                <button type="button" class="btn" id="btn-import-json">Импорт JSON</button>
+                <input type="file" id="input-import-json" accept=".json,application/json" hidden>
+              </div>
+              <div class="form-row">
+                <button type="button" class="btn" id="btn-export-stock-csv">Остатки в CSV</button>
+                <button type="button" class="btn" id="btn-export-journal-csv">Журнал в CSV</button>
+              </div>
+
+              <hr class="divider">
+
+              <div class="form-row">
+                <button type="button" class="btn btn-danger" id="btn-clear-journal">Очистить журнал</button>
+                <button type="button" class="btn btn-danger" id="btn-reset-clean">Сбросить учёт на 0</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Универсальное модальное окно (формы, подтверждения и ошибки) -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title"></h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="modal-close">Закрыть</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Модальное уведомление загрузки / сохранения БД (от самого сайта) -->
+  <div class="sync-modal" id="sync-modal" role="status" aria-live="polite" hidden>
+    <div class="sync-modal-card" id="sync-modal-card">
+      <div class="sync-modal-head">
+        <div class="sync-modal-title-row">
+          <span class="sync-modal-indicator" id="sync-modal-indicator"></span>
+          <strong class="sync-modal-title" id="sync-modal-title">Синхронизация с БД</strong>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="sync-modal-close">Скрыть</button>
+      </div>
+      <p class="sync-modal-text" id="sync-modal-text"></p>
+      <div class="sync-modal-progress" id="sync-modal-progress" hidden>
+        <div class="sync-modal-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ненавязчивые уведомления для успешных действий -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script defer src="js/config.js?v=7"></script>
+  <script defer src="js/state.js?v=7"></script>
+  <script defer src="js/sync.js?v=7"></script>
+  <script defer src="js/ui/utils.js?v=7"></script>
+  <script defer src="js/ui/today.js?v=7"></script>
+  <script defer src="js/ui/stock.js?v=7"></script>
+  <script defer src="js/ui/journal.js?v=7"></script>
+  <script defer src="js/ui/stats.js?v=7"></script>
+  <script defer src="js/ui/settings.js?v=7"></script>
+  <script defer src="js/app.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Минималистичные темы оформления: Тёмная (основная) и Светлая
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --bg: #0b0c0f;
+  --surface: #12141a;
+  --panel: #151820;
+  --panel-hover: #1b1f29;
+  --input-bg: #0f1117;
+  --table-head: #181c25;
+  --table-group: #141821;
+
+  --ink: #f1f3f7;
+  --ink-secondary: #adb5c4;
+  --muted: #70798b;
+
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  --accent: #d49b63;
+  --accent-hover: #e2ad78;
+  --accent-ink: #0f1012;
+  --accent-soft: rgba(212, 155, 99, 0.14);
+
+  --ok: #3fb977;
+  --ok-hover: #4cc885;
+  --ok-soft: rgba(63, 185, 119, 0.14);
+
+  --warn: #e59a3e;
+  --warn-soft: rgba(229, 154, 62, 0.15);
+
+  --danger: #e55b5b;
+  --danger-hover: #f06d6d;
+  --danger-soft: rgba(229, 91, 91, 0.14);
+
+  /* Каналы продаж */
+  --ozon-bg: rgba(79, 156, 249, 0.14);
+  --ozon-fg: #7cb6ff;
+  --wb-bg: rgba(228, 86, 165, 0.14);
+  --wb-fg: #f38bc5;
+  --post-bg: rgba(63, 185, 119, 0.14);
+  --post-fg: #6cd69b;
+  --cdek-bg: rgba(34, 197, 184, 0.14);
+  --cdek-fg: #5ce0d4;
+  --ya-bg: rgba(245, 158, 66, 0.15);
+  --ya-fg: #ffb86c;
+  --avito-bg: rgba(139, 148, 250, 0.15);
+  --avito-fg: #a8b2ff;
+
+  /* Статусы остатков (без «Заказать») */
+  --st-ok-bg: rgba(63, 185, 119, 0.14);
+  --st-ok-fg: #6cd69b;
+  --st-low-bg: rgba(229, 154, 62, 0.15);
+  --st-low-fg: #f5b963;
+  --st-zero-bg: rgba(112, 121, 139, 0.15);
+  --st-zero-fg: #9aa3b4;
+
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-track: #1d222d;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --radius: 10px;
+  --radius-sm: 7px;
+}
+
+[data-theme="light"] {
+  --bg: #f6f6f3;
+  --surface: #fbfbf9;
+  --panel: #ffffff;
+  --panel-hover: #f8f8f5;
+  --input-bg: #ffffff;
+  --table-head: #f3f2ee;
+  --table-group: #f7f6f2;
+
+  --ink: #171715;
+  --ink-secondary: #4e4d47;
+  --muted: #7c7b74;
+
+  --line: #e5e4de;
+  --line-strong: #cfcdc4;
+
+  --accent: #6c4c2f;
+  --accent-hover: #835d3b;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(108, 76, 47, 0.1);
+
+  --ok: #2e7d4f;
+  --ok-hover: #38915d;
+  --ok-soft: rgba(46, 125, 79, 0.12);
+
+  --warn: #b46416;
+  --warn-soft: rgba(180, 100, 22, 0.12);
+
+  --danger: #c63b3b;
+  --danger-hover: #d84b4b;
+  --danger-soft: rgba(198, 59, 59, 0.1);
+
+  /* Каналы продаж */
+  --ozon-bg: #e9f1fe;
+  --ozon-fg: #1d57b0;
+  --wb-bg: #fcebf3;
+  --wb-fg: #aa2467;
+  --post-bg: #eaf5ee;
+  --post-fg: #2f6c43;
+  --cdek-bg: #e7f6f5;
+  --cdek-fg: #0d7574;
+  --ya-bg: #fdf1e6;
+  --ya-fg: #ad5119;
+  --avito-bg: #eceefe;
+  --avito-fg: #3b4bbd;
+
+  /* Статусы остатков */
+  --st-ok-bg: #e8f5ec;
+  --st-ok-fg: #266b3c;
+  --st-low-bg: #fef3dc;
+  --st-low-fg: #9a580a;
+  --st-zero-bg: #efeee9;
+  --st-zero-fg: #76756e;
+
+  --chart-grid: rgba(23, 23, 21, 0.07);
+  --chart-track: #efeee9;
+  --shadow: 0 16px 40px rgba(23, 23, 21, 0.12);
+  --shadow-sm: 0 1px 2px rgba(23, 23, 21, 0.04);
+}
